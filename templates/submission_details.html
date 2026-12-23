@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}{{ submission.business_name }} — Submission Details{% endblock %}
+
+{% block nav_links %}
+<a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline btn-sm">
+  <i data-lucide="arrow-left" class="icon-xs"></i>
+  Back to Dashboard
+</a>
+<a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">
+  <i data-lucide="log-out" class="icon-xs"></i>
+  Sign Out
+</a>
+{% endblock %}
+
+{% block content %}
+<section class="details-section">
+  <div class="container">
+    <div class="details-header">
+      <div>
+        <div class="details-meta-row">
+          <span class="mono badge badge-sage">{{ submission.reference_code }}</span>
+          <span class="status-pill status-{{ submission.status|lower|replace(' ', '-') }}">{{ submission.status }}</span>
+        </div>
+        <h1>{{ submission.business_name }}</h1>
+        <p class="muted">Submitted by {{ submission.full_name }} on {{ submission.created_at }}</p>
+      </div>
+    </div>
+
+    <div class="details-layout">
+      <!-- Main Submission Info -->
+      <div class="details-main">
+        <!-- Step 1 -->
+        <div class="card detail-card">
+          <h2>1. Contact Information</h2>
+          <dl class="detail-grid">
+            <div><dt>Full Name</dt><dd>{{ submission.full_name }}</dd></div>
+            <div><dt>Email</dt><dd><a href="mailto:{{ submission.email }}">{{ submission.email }}</a></dd></div>
+            <div><dt>Phone</dt><dd>{{ submission.phone }}</dd></div>
+            <div><dt>Business Name</dt><dd>{{ submission.business_name }}</dd></div>
+            <div><dt>Location</dt><dd>{{ submission.location }}</dd></div>
+            <div>
+              <dt>Current Website</dt>
+              <dd>
+                {% if submission.current_website %}
+                <a href="{{ submission.current_website }}" target="_blank" rel="noopener">{{ submission.current_website }}</a>
+                {% else %}—{% endif %}
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="card detail-card">
+          <h2>2. About the Business</h2>
+          <dl class="detail-stack">
+            <div><dt>Business Description</dt><dd>{{ submission.business_description }}</dd></div>
+            <div><dt>Years in Business</dt><dd>{{ submission.years_in_business }}</dd></div>
+            <div><dt>Ideal Customers</dt><dd>{{ submission.ideal_customers }}</dd></div>
+            <div><dt>Differentiator</dt><dd>{{ submission.differentiator or '—' }}</dd></div>
+            <div><dt>Main Business Goals</dt><dd>{{ submission.business_goals }}</dd></div>
+          </dl>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="card detail-card">
+          <h2>3. Ideal Website</h2>
+          <dl class="detail-grid">
+            <div><dt>Website Type</dt><dd>{{ submission.website_type }}</dd></div>
+            <div><dt>Design Style</dt><dd>{{ submission.design_style or '—' }}</dd></div>
+            <div><dt>Has Logo &amp; Brand Identity</dt><dd>{{ submission.has_brand_identity }}</dd></div>
+            {% if submission.needs_branding %}
+            <div><dt>Needs Branding Services</dt><dd>{{ submission.needs_branding }}</dd></div>
+            {% endif %}
+          </dl>
+          <dl class="detail-stack mt-md">
+            <div><dt>Main Website Purpose</dt><dd>{{ submission.website_purpose }}</dd></div>
+            <div><dt>Required Pages</dt><dd>{{ submission.required_pages or '—' }}</dd></div>
+            <div><dt>Reference Websites</dt><dd>{{ submission.reference_websites or '—' }}</dd></div>
+          </dl>
+
+          {% if submission.website_type == 'E-commerce' %}
+          <div class="conditional-summary mt-md">
+            <h3>E-commerce Requirements</h3>
+            <dl class="detail-grid">
+              <div><dt>Product Count</dt><dd>{{ submission.ecommerce_product_count or '—' }}</dd></div>
+              <div><dt>Payment Integration</dt><dd>{{ submission.ecommerce_payment or '—' }}</dd></div>
+              <div><dt>Shipping Requirements</dt><dd>{{ submission.ecommerce_shipping or '—' }}</dd></div>
+            </dl>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Step 4 -->
+        <div class="card detail-card">
+          <h2>4. Project Information</h2>
+          <dl class="detail-grid">
+            <div><dt>Project Type</dt><dd>{{ submission.project_type }}</dd></div>
+            <div><dt>Has Content</dt><dd>{{ submission.has_content }}</dd></div>
+            {% if submission.content_copywriting_needed %}
+            <div><dt>Copywriting (No Content)</dt><dd>{{ submission.content_copywriting_needed }}</dd></div>
+            {% endif %}
+            <div><dt>Professional Images</dt><dd>{{ submission.has_images or '—' }}</dd></div>
+            <div><dt>Copywriting Assistance</dt><dd>{{ submission.needs_copywriting or '—' }}</dd></div>
+            <div><dt>Domain &amp; Hosting</dt><dd>{{ submission.needs_domain_hosting or '—' }}</dd></div>
+          </dl>
+
+          {% if submission.project_type == 'Website Redesign' and submission.redesign_problems %}
+          <div class="conditional-summary mt-md">
+            <h3>Current Website Problems (Redesign)</h3>
+            <p>{{ submission.redesign_problems }}</p>
+          </div>
+          {% endif %}
+
+          <dl class="detail-stack mt-md">
+            <div><dt>Special Features Required</dt><dd>{{ submission.special_features or '—' }}</dd></div>
+          </dl>
+
+          <div class="mt-md">
+            <dt class="dt-label">Uploaded Brand Assets</dt>
+            {% if files %}
+            <ul class="uploaded-files-list">
+              {% for f in files %}
+              <li>
+                <a href="{{ url_for('download_upload', filename=f.stored_filename) }}" class="file-download-link">
+                  <i data-lucide="paperclip" class="icon-xs"></i>
+                  <span>{{ f.original_filename }}</span>
+                  <span class="muted">({{ (f.file_size / 1024)|round(1) }} KB)</span>
+                </a>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <p class="muted">No files uploaded.</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Step 5 & 6 & 7 -->
+        <div class="card detail-card">
+          <h2>5. Budget &amp; Investment</h2>
+          <dl class="detail-grid">
+            <div><dt>Budget Range</dt><dd><strong>{{ submission.budget_range }}</strong></dd></div>
+            <div><dt>Ongoing Maintenance Budget</dt><dd>{{ submission.maintenance_budget }}</dd></div>
+          </dl>
+          {% if submission.maintenance_requirements %}
+          <dl class="detail-stack mt-md">
+            <div><dt>Maintenance Requirements</dt><dd>{{ submission.maintenance_requirements }}</dd></div>
+          </dl>
+          {% endif %}
+        </div>
+
+        <div class="card detail-card">
+          <h2>6. Timeline &amp; Communication</h2>
+          <dl class="detail-grid">
+            <div><dt>Preferred Start Date</dt><dd>{{ submission.preferred_start_date }}</dd></div>
+            <div><dt>Expected Completion</dt><dd>{{ submission.expected_completion_date or '—' }}</dd></div>
+            <div><dt>Main Decision-Maker</dt><dd>{{ submission.decision_maker }}</dd></div>
+            <div><dt>Preferred Communication</dt><dd>{{ submission.communication_method }}</dd></div>
+            <div><dt>Feedback Availability</dt><dd>{{ submission.feedback_availability or '—' }}</dd></div>
+          </dl>
+        </div>
+
+        <div class="card detail-card">
+          <h2>7. Final Questions</h2>
+          <dl class="detail-stack">
+            <div><dt>Why Our Agency</dt><dd>{{ submission.why_our_agency or '—' }}</dd></div>
+            <div><dt>Ready to Start</dt><dd>{{ submission.ready_to_start }}</dd></div>
+            <div><dt>Additional Information</dt><dd>{{ submission.additional_info or '—' }}</dd></div>
+            <div><dt>Consent to Be Contacted</dt><dd>{{ 'Yes' if submission.consent_contacted else 'No' }}</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <!-- Sidebar: Lead Status & Internal Notes -->
+      <aside class="details-sidebar">
+        <div class="card sidebar-card">
+          <h3>Lead Qualification Status</h3>
+          <form method="POST" action="{{ url_for('update_submission_status', submission_id=submission.id) }}" class="status-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label for="statusSelect">Update Status</label>
+            <select id="statusSelect" name="status">
+              {% for st in lead_statuses %}
+              <option value="{{ st }}" {% if submission.status == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-full mt-sm">Save Status</button>
+          </form>
+          <p class="muted mt-sm" style="font-size: 0.8rem;">Last updated: {{ submission.updated_at }}</p>
+        </div>
+
+        <div class="card sidebar-card">
+          <h3>Internal Agency Notes</h3>
+          <form method="POST" action="{{ url_for('add_submission_note', submission_id=submission.id) }}" class="note-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <label for="noteText">Add Note</label>
+            <textarea id="noteText" name="note" rows="3" required placeholder="Add qualification notes, call summary, or next steps..."></textarea>
+            <button type="submit" class="btn btn-outline btn-full mt-sm">Add Note</button>
+          </form>
+
+          <div class="notes-list mt-md">
+            {% if notes %}
+              {% for n in notes %}
+              <div class="note-item">
+                <div class="note-meta">
+                  <strong>{{ n.author }}</strong>
+                  <span>{{ n.created_at }}</span>
+                </div>
+                <p>{{ n.note }}</p>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p class="muted" style="font-size: 0.875rem;">No internal notes yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

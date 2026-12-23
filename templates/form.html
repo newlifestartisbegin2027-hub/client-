@@ -1,0 +1,559 @@
+{% extends "base.html" %}
+
+{% block title %}Start Your Project — {{ agency_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">
+  <i data-lucide="arrow-left" class="icon-sm"></i>
+  Home
+</a>
+{% endblock %}
+
+{% block content %}
+<section class="form-section">
+  <div class="container container-form">
+    <div class="form-header">
+      <span class="badge badge-sage">Project Questionnaire</span>
+      <h1>Tell Us About Your Project</h1>
+      <p>Complete the 7 steps below so we can understand your goals, scope, and timeline.</p>
+    </div>
+
+    <!-- Progress Indicator -->
+    <div class="progress-wrapper" aria-label="Form Progress">
+      <div class="progress-top">
+        <span class="progress-step-label" id="progressStepLabel">Step 1 of 7: Contact Information</span>
+        <span class="progress-percent" id="progressPercent">14%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="7" aria-valuenow="1" id="progressTrack">
+        <div class="progress-fill" id="progressFill" style="width: 14.28%;"></div>
+      </div>
+      <div class="step-dots" id="stepDots" aria-hidden="true">
+        <button type="button" class="step-dot active" data-step="1"><span>1</span></button>
+        <button type="button" class="step-dot" data-step="2"><span>2</span></button>
+        <button type="button" class="step-dot" data-step="3"><span>3</span></button>
+        <button type="button" class="step-dot" data-step="4"><span>4</span></button>
+        <button type="button" class="step-dot" data-step="5"><span>5</span></button>
+        <button type="button" class="step-dot" data-step="6"><span>6</span></button>
+        <button type="button" class="step-dot" data-step="7"><span>7</span></button>
+      </div>
+    </div>
+
+    {% if errors %}
+    <div class="alert-error" role="alert">
+      <i data-lucide="alert-circle" class="icon-sm"></i>
+      <div>
+        <strong>Please fix the following errors:</strong>
+        <ul>
+          {% for field, msg in errors.items() %}
+          <li>{{ msg }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% endif %}
+
+    <form
+      id="inquiryForm"
+      method="POST"
+      action="{{ url_for('inquiry_form') }}"
+      enctype="multipart/form-data"
+      class="card form-card"
+      {% if errors %}data-has-errors="true"{% endif %}
+      novalidate
+    >
+      <input type="hidden" name="submission_token" value="{{ submission_token }}" />
+
+      <!-- STEP 1: CONTACT INFORMATION -->
+      <fieldset class="form-step active" data-step="1" data-title="Contact Information">
+        <legend class="step-legend">
+          <span class="step-tag">Step 01</span>
+          <h2>Contact Information</h2>
+          <p class="step-desc">Let's start with who you are and how we can reach you.</p>
+        </legend>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="full_name">Full Name <span class="req">*</span></label>
+            <input type="text" id="full_name" name="full_name" required value="{{ form_data.get('full_name', '') }}" placeholder="e.g. Aarav Sharma" />
+            <span class="field-error" id="err-full_name"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address <span class="req">*</span></label>
+            <input type="email" id="email" name="email" required value="{{ form_data.get('email', '') }}" placeholder="e.g. aarav@company.com" />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number <span class="req">*</span></label>
+            <input type="tel" id="phone" name="phone" required value="{{ form_data.get('phone', '') }}" placeholder="e.g. +91 98765 43210" />
+            <span class="field-error" id="err-phone"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="business_name">Business Name <span class="req">*</span></label>
+            <input type="text" id="business_name" name="business_name" required value="{{ form_data.get('business_name', '') }}" placeholder="e.g. Studio Botanica" />
+            <span class="field-error" id="err-business_name"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="current_website">Current Website URL <span class="opt">(Optional)</span></label>
+            <input type="url" id="current_website" name="current_website" value="{{ form_data.get('current_website', '') }}" placeholder="https://example.com" />
+            <span class="field-error" id="err-current_website"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="location">Location <span class="req">*</span></label>
+            <input type="text" id="location" name="location" required value="{{ form_data.get('location', '') }}" placeholder="e.g. Bengaluru, India" />
+            <span class="field-error" id="err-location"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- STEP 2: ABOUT YOUR BUSINESS -->
+      <fieldset class="form-step" data-step="2" data-title="About Your Business" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 02</span>
+          <h2>About Your Business</h2>
+          <p class="step-desc">Help us understand your brand, audience, and core objectives.</p>
+        </legend>
+
+        <div class="form-group">
+          <label for="business_description">What does your business do? <span class="req">*</span></label>
+          <textarea id="business_description" name="business_description" rows="3" required placeholder="Briefly describe your products or services...">{{ form_data.get('business_description', '') }}</textarea>
+          <span class="field-error" id="err-business_description"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="years_in_business">How long have you been in business? <span class="req">*</span></label>
+          <select id="years_in_business" name="years_in_business" required>
+            <option value="">Select duration</option>
+            {% for opt in ['Just starting / Pre-launch', 'Less than 1 year', '1–3 years', '3–5 years', '5+ years'] %}
+            <option value="{{ opt }}" {% if form_data.get('years_in_business') == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+          <span class="field-error" id="err-years_in_business"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="ideal_customers">Who are your ideal customers? <span class="req">*</span></label>
+          <textarea id="ideal_customers" name="ideal_customers" rows="2" required placeholder="Describe your target audience, demographics, or B2B/B2C profile...">{{ form_data.get('ideal_customers', '') }}</textarea>
+          <span class="field-error" id="err-ideal_customers"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="differentiator">What makes your business different? <span class="opt">(Optional)</span></label>
+          <textarea id="differentiator" name="differentiator" rows="2" placeholder="Your unique value proposition or competitive edge...">{{ form_data.get('differentiator', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="business_goals">What are your main business goals? <span class="req">*</span></label>
+          <textarea id="business_goals" name="business_goals" rows="3" required placeholder="e.g. Increase qualified leads, launch online sales, build brand credibility...">{{ form_data.get('business_goals', '') }}</textarea>
+          <span class="field-error" id="err-business_goals"></span>
+        </div>
+      </fieldset>
+
+      <!-- STEP 3: YOUR IDEAL WEBSITE -->
+      <fieldset class="form-step" data-step="3" data-title="Your Ideal Website" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 03</span>
+          <h2>Your Ideal Website</h2>
+          <p class="step-desc">Share the type of website, aesthetic direction, and pages you envision.</p>
+        </legend>
+
+        <div class="form-group">
+          <label>Website Type <span class="req">*</span></label>
+          <div class="radio-card-grid">
+            {% for wtype in website_types %}
+            <label class="radio-card">
+              <input type="radio" name="website_type" value="{{ wtype }}" required {% if form_data.get('website_type') == wtype %}checked{% endif %} />
+              <span>{{ wtype }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-website_type"></span>
+        </div>
+
+        <!-- CONDITIONAL 1: E-COMMERCE -->
+        <div class="conditional-box" id="conditional-ecommerce" hidden>
+          <div class="conditional-header">
+            <i data-lucide="shopping-bag" class="icon-sm"></i>
+            <span>E-commerce Details</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="ecommerce_product_count">Estimated Number of Products <span class="req">*</span></label>
+              <select id="ecommerce_product_count" name="ecommerce_product_count">
+                <option value="">Select product range</option>
+                {% for opt in ['1–20 products', '21–100 products', '101–500 products', '500+ products'] %}
+                <option value="{{ opt }}" {% if form_data.get('ecommerce_product_count') == opt %}selected{% endif %}>{{ opt }}</option>
+                {% endfor %}
+              </select>
+              <span class="field-error" id="err-ecommerce_product_count"></span>
+            </div>
+            <div class="form-group">
+              <label for="ecommerce_payment">Payment Integration Needed <span class="req">*</span></label>
+              <input type="text" id="ecommerce_payment" name="ecommerce_payment" value="{{ form_data.get('ecommerce_payment', '') }}" placeholder="e.g. Razorpay, Stripe, UPI, COD" />
+              <span class="field-error" id="err-ecommerce_payment"></span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ecommerce_shipping">Shipping Requirements <span class="req">*</span></label>
+            <input type="text" id="ecommerce_shipping" name="ecommerce_shipping" value="{{ form_data.get('ecommerce_shipping', '') }}" placeholder="e.g. Flat rate, Shiprocket integration, pan-India / international" />
+            <span class="field-error" id="err-ecommerce_shipping"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="website_purpose">Main Purpose of the Website <span class="req">*</span></label>
+          <textarea id="website_purpose" name="website_purpose" rows="2" required placeholder="What primary action should visitors take on your site?">{{ form_data.get('website_purpose', '') }}</textarea>
+          <span class="field-error" id="err-website_purpose"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Required Website Pages <span class="opt">(Select all that apply)</span></label>
+          <div class="checkbox-pill-grid">
+            {% for page in ['Home', 'About', 'Services', 'Portfolio / Work', 'Shop / Products', 'Blog / Journal', 'Pricing', 'FAQ', 'Contact'] %}
+            <label class="checkbox-pill">
+              <input type="checkbox" name="required_pages" value="{{ page }}" {% if form_data and page in form_data.getlist('required_pages') %}checked{% endif %} />
+              <span>{{ page }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <input type="text" id="required_pages_other" name="required_pages_other" class="mt-sm" placeholder="Any other specific pages? (comma separated)" value="{{ form_data.get('required_pages_other', '') }}" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="reference_websites">Reference Websites <span class="opt">(Optional)</span></label>
+            <textarea id="reference_websites" name="reference_websites" rows="2" placeholder="Share 2–3 URLs you like and what you admire about them...">{{ form_data.get('reference_websites', '') }}</textarea>
+          </div>
+          <div class="form-group">
+            <label for="design_style">Preferred Design Style</label>
+            <select id="design_style" name="design_style">
+              <option value="">Select a style</option>
+              {% for style in ['Minimal & Modern', 'Editorial & Luxury', 'Warm & Organic', 'Bold & Creative', 'Corporate & Clean', 'Not sure yet'] %}
+              <option value="{{ style }}" {% if form_data.get('design_style') == style %}selected{% endif %}>{{ style }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Do you have a logo and brand identity? <span class="req">*</span></label>
+          <div class="radio-card-grid radio-grid-3">
+            {% for opt in ['Yes', 'Partially', 'No'] %}
+            <label class="radio-card">
+              <input type="radio" name="has_brand_identity" value="{{ opt }}" required {% if form_data.get('has_brand_identity') == opt %}checked{% endif %} />
+              <span>{{ opt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-has_brand_identity"></span>
+        </div>
+
+        <!-- CONDITIONAL 3: NO LOGO -> BRANDING SERVICES -->
+        <div class="conditional-box" id="conditional-branding" hidden>
+          <div class="conditional-header">
+            <i data-lucide="palette" class="icon-sm"></i>
+            <span>Branding Services</span>
+          </div>
+          <div class="form-group">
+            <label for="needs_branding">Do you need logo &amp; brand identity design services? <span class="req">*</span></label>
+            <select id="needs_branding" name="needs_branding">
+              <option value="">Please choose</option>
+              {% for opt in ['Yes, full branding package', 'Yes, logo only', 'No, I will provide one later'] %}
+              <option value="{{ opt }}" {% if form_data.get('needs_branding') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+            <span class="field-error" id="err-needs_branding"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- STEP 4: PROJECT INFORMATION -->
+      <fieldset class="form-step" data-step="4" data-title="Project Information" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 04</span>
+          <h2>Project Information</h2>
+          <p class="step-desc">Tell us about your current assets, content readiness, and technical needs.</p>
+        </legend>
+
+        <div class="form-group">
+          <label>Is this a new website or a redesign? <span class="req">*</span></label>
+          <div class="radio-card-grid radio-grid-2">
+            {% for opt in ['New Website', 'Website Redesign'] %}
+            <label class="radio-card">
+              <input type="radio" name="project_type" value="{{ opt }}" required {% if form_data.get('project_type') == opt %}checked{% endif %} />
+              <span>{{ opt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-project_type"></span>
+        </div>
+
+        <!-- CONDITIONAL 2: WEBSITE REDESIGN -> CURRENT PROBLEMS -->
+        <div class="conditional-box" id="conditional-redesign" hidden>
+          <div class="conditional-header">
+            <i data-lucide="refresh-cw" class="icon-sm"></i>
+            <span>Current Website Assessment</span>
+          </div>
+          <div class="form-group">
+            <label for="redesign_problems">What problems are you experiencing with your current website? <span class="req">*</span></label>
+            <textarea id="redesign_problems" name="redesign_problems" rows="3" placeholder="e.g. Outdated design, slow loading, poor mobile experience, low conversions, hard to update...">{{ form_data.get('redesign_problems', '') }}</textarea>
+            <span class="field-error" id="err-redesign_problems"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label>Do you have website content ready? <span class="req">*</span></label>
+            <div class="radio-card-grid radio-grid-3">
+              {% for opt in ['Yes', 'Partially', 'No'] %}
+              <label class="radio-card">
+                <input type="radio" name="has_content" value="{{ opt }}" required {% if form_data.get('has_content') == opt %}checked{% endif %} />
+                <span>{{ opt }}</span>
+              </label>
+              {% endfor %}
+            </div>
+            <span class="field-error" id="err-has_content"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="has_images">Do you have professional images?</label>
+            <select id="has_images" name="has_images">
+              <option value="">Select an option</option>
+              {% for opt in ['Yes, ready to use', 'Partially', 'No, need stock / sourcing'] %}
+              <option value="{{ opt }}" {% if form_data.get('has_images') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- CONDITIONAL 4: NO WEBSITE CONTENT -> COPYWRITING -->
+        <div class="conditional-box" id="conditional-copywriting" hidden>
+          <div class="conditional-header">
+            <i data-lucide="pen-tool" class="icon-sm"></i>
+            <span>Copywriting Support</span>
+          </div>
+          <div class="form-group">
+            <label for="content_copywriting_needed">Since website content is not ready, do you need professional copywriting? <span class="req">*</span></label>
+            <select id="content_copywriting_needed" name="content_copywriting_needed">
+              <option value="">Please choose</option>
+              {% for opt in ['Yes, full website copywriting', 'Yes, editing & polishing only', 'No, we will write it internally'] %}
+              <option value="{{ opt }}" {% if form_data.get('content_copywriting_needed') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+            <span class="field-error" id="err-content_copywriting_needed"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="needs_copywriting">Do you need copywriting assistance?</label>
+            <select id="needs_copywriting" name="needs_copywriting">
+              <option value="">Select an option</option>
+              {% for opt in ['Yes', 'No', 'Not sure'] %}
+              <option value="{{ opt }}" {% if form_data.get('needs_copywriting') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="needs_domain_hosting">Do you need domain and hosting setup?</label>
+            <select id="needs_domain_hosting" name="needs_domain_hosting">
+              <option value="">Select an option</option>
+              {% for opt in ['Yes, both domain & hosting', 'Hosting setup only', 'Already have them', 'Not sure'] %}
+              <option value="{{ opt }}" {% if form_data.get('needs_domain_hosting') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Special Features Required <span class="opt">(Optional)</span></label>
+          <div class="checkbox-pill-grid">
+            {% for feat in ['Contact / Lead Forms', 'Booking / Appointments', 'CRM Integration', 'Newsletter Signup', 'Live Chat / WhatsApp', 'SEO Setup', 'Analytics Dashboard', 'Multilingual'] %}
+            <label class="checkbox-pill">
+              <input type="checkbox" name="special_features" value="{{ feat }}" {% if form_data and feat in form_data.getlist('special_features') %}checked{% endif %} />
+              <span>{{ feat }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <input type="text" name="special_features_other" class="mt-sm" placeholder="Any other custom integrations or features?" value="{{ form_data.get('special_features_other', '') }}" />
+        </div>
+
+        <div class="form-group">
+          <label for="brand_assets">Upload Existing Brand Assets <span class="opt">(Optional — PNG, JPG, SVG, PDF, ZIP, AI, EPS; max 10 MB/file)</span></label>
+          <div class="file-drop-zone" id="fileDropZone">
+            <i data-lucide="upload-cloud" class="icon-md"></i>
+            <p>Click to select files or drag &amp; drop your logo, brand guide, or brief</p>
+            <input type="file" id="brand_assets" name="brand_assets" multiple accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.zip,.ai,.eps" />
+          </div>
+          <ul class="file-list" id="fileList"></ul>
+          <span class="field-error" id="err-brand_assets"></span>
+        </div>
+      </fieldset>
+
+      <!-- STEP 5: BUDGET AND INVESTMENT -->
+      <fieldset class="form-step" data-step="5" data-title="Budget and Investment" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 05</span>
+          <h2>Budget and Investment</h2>
+          <p class="step-desc">Understanding your budget helps us recommend the right approach and scope.</p>
+        </legend>
+
+        <div class="form-group">
+          <label>Estimated Project Budget <span class="req">*</span></label>
+          <div class="radio-card-grid radio-grid-2">
+            {% for b in budget_options %}
+            <label class="radio-card">
+              <input type="radio" name="budget_range" value="{{ b }}" required {% if form_data.get('budget_range') == b %}checked{% endif %} />
+              <span>{{ b }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-budget_range"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Do you have a budget for ongoing website maintenance? <span class="req">*</span></label>
+          <div class="radio-card-grid radio-grid-3">
+            {% for opt in ['Yes', 'No', 'Not sure yet'] %}
+            <label class="radio-card">
+              <input type="radio" name="maintenance_budget" value="{{ opt }}" required {% if form_data.get('maintenance_budget') == opt %}checked{% endif %} />
+              <span>{{ opt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-maintenance_budget"></span>
+        </div>
+
+        <!-- CONDITIONAL 5: MAINTENANCE REQUIREMENTS -->
+        <div class="conditional-box" id="conditional-maintenance" hidden>
+          <div class="conditional-header">
+            <i data-lucide="wrench" class="icon-sm"></i>
+            <span>Ongoing Maintenance Requirements</span>
+          </div>
+          <div class="form-group">
+            <label for="maintenance_requirements">What kind of ongoing maintenance do you need? <span class="req">*</span></label>
+            <textarea id="maintenance_requirements" name="maintenance_requirements" rows="3" placeholder="e.g. Monthly security updates, content updates, backups, performance monitoring, SEO retainers...">{{ form_data.get('maintenance_requirements', '') }}</textarea>
+            <span class="field-error" id="err-maintenance_requirements"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- STEP 6: TIMELINE AND COMMUNICATION -->
+      <fieldset class="form-step" data-step="6" data-title="Timeline and Communication" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 06</span>
+          <h2>Timeline and Communication</h2>
+          <p class="step-desc">Let's align on your launch schedule and how you prefer to collaborate.</p>
+        </legend>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="preferred_start_date">Preferred Project Start Date <span class="req">*</span></label>
+            <input type="date" id="preferred_start_date" name="preferred_start_date" required value="{{ form_data.get('preferred_start_date', '') }}" />
+            <span class="field-error" id="err-preferred_start_date"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="expected_completion_date">Expected Completion Date <span class="opt">(Optional)</span></label>
+            <input type="date" id="expected_completion_date" name="expected_completion_date" value="{{ form_data.get('expected_completion_date', '') }}" />
+          </div>
+
+          <div class="form-group">
+            <label for="decision_maker">Main Decision-Maker <span class="req">*</span></label>
+            <input type="text" id="decision_maker" name="decision_maker" required value="{{ form_data.get('decision_maker', '') }}" placeholder="e.g. Myself (Founder), Marketing Director" />
+            <span class="field-error" id="err-decision_maker"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="communication_method">Preferred Communication Method <span class="req">*</span></label>
+            <select id="communication_method" name="communication_method" required>
+              <option value="">Select method</option>
+              {% for opt in ['Email', 'Phone Call', 'Video Call (Zoom / Meet)', 'WhatsApp'] %}
+              <option value="{{ opt }}" {% if form_data.get('communication_method') == opt %}selected{% endif %}>{{ opt }}</option>
+              {% endfor %}
+            </select>
+            <span class="field-error" id="err-communication_method"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="feedback_availability">Feedback Availability</label>
+          <select id="feedback_availability" name="feedback_availability">
+            <option value="">How quickly can you review milestones?</option>
+            {% for opt in ['Within 24 hours', '2–3 business days', 'Weekly review calls', 'Flexible'] %}
+            <option value="{{ opt }}" {% if form_data.get('feedback_availability') == opt %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </fieldset>
+
+      <!-- STEP 7: FINAL QUESTIONS -->
+      <fieldset class="form-step" data-step="7" data-title="Final Questions" hidden>
+        <legend class="step-legend">
+          <span class="step-tag">Step 07</span>
+          <h2>Final Questions</h2>
+          <p class="step-desc">Just a few closing details before you submit your inquiry.</p>
+        </legend>
+
+        <div class="form-group">
+          <label for="why_our_agency">Why do you want to work with {{ agency_name }}? <span class="opt">(Optional)</span></label>
+          <textarea id="why_our_agency" name="why_our_agency" rows="2" placeholder="What drew you to our agency or style of work?">{{ form_data.get('why_our_agency', '') }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Are you ready to start the project? <span class="req">*</span></label>
+          <div class="radio-card-grid radio-grid-3">
+            {% for opt in ['Yes, immediately', 'Within 1 month', 'Just exploring options'] %}
+            <label class="radio-card">
+              <input type="radio" name="ready_to_start" value="{{ opt }}" required {% if form_data.get('ready_to_start') == opt %}checked{% endif %} />
+              <span>{{ opt }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          <span class="field-error" id="err-ready_to_start"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="additional_info">Additional Information <span class="opt">(Optional)</span></label>
+          <textarea id="additional_info" name="additional_info" rows="3" placeholder="Anything else you'd like us to know?">{{ form_data.get('additional_info', '') }}</textarea>
+        </div>
+
+        <div class="form-group consent-group">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="consent_contacted" name="consent_contacted" required {% if form_data.get('consent_contacted') %}checked{% endif %} />
+            <span>I consent to {{ agency_name }} storing my submitted details and contacting me regarding this web design inquiry. <span class="req">*</span></span>
+          </label>
+          <span class="field-error" id="err-consent_contacted"></span>
+        </div>
+      </fieldset>
+
+      <!-- Form Navigation -->
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline" id="prevBtn" hidden>
+          <i data-lucide="arrow-left" class="icon-sm"></i>
+          Previous
+        </button>
+        <div class="form-actions-right">
+          <button type="button" class="btn btn-primary" id="nextBtn">
+            Next Step
+            <i data-lucide="arrow-right" class="icon-sm"></i>
+          </button>
+          <button type="submit" class="btn btn-primary" id="submitBtn" hidden>
+            Submit Inquiry
+            <i data-lucide="send" class="icon-sm"></i>
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/form.js') }}" defer></script>
+{% endblock %}

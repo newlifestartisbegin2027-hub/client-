@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard — {{ agency_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">
+  <i data-lucide="external-link" class="icon-xs"></i>
+  Public Site
+</a>
+<a href="{{ url_for('admin_logout') }}" class="btn btn-ghost btn-sm">
+  <i data-lucide="log-out" class="icon-xs"></i>
+  Sign Out
+</a>
+{% endblock %}
+
+{% block content %}
+<section class="dashboard-section">
+  <div class="container">
+    <div class="dashboard-top">
+      <div>
+        <span class="badge badge-sage">Agency Operations</span>
+        <h1>Client Inquiries Dashboard</h1>
+      </div>
+      <div class="dashboard-top-actions">
+        <a
+          href="{{ url_for('export_csv', status=filters.status, website_type=filters.website_type, budget=filters.budget, q=filters.q) }}"
+          class="btn btn-outline"
+        >
+          <i data-lucide="download" class="icon-sm"></i>
+          Export CSV
+        </a>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Enquiries</span>
+        <strong class="kpi-value">{{ stats.total }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">New Enquiries</span>
+        <strong class="kpi-value kpi-new">{{ stats.new }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Reviewed Enquiries</span>
+        <strong class="kpi-value">{{ stats.reviewed }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Qualified Leads</span>
+        <strong class="kpi-value kpi-qualified">{{ stats.qualified }}</strong>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Rejected Leads</span>
+        <strong class="kpi-value kpi-rejected">{{ stats.rejected }}</strong>
+      </div>
+    </div>
+
+    <!-- Recent Submissions -->
+    <div class="card panel-card mb-lg">
+      <div class="panel-header">
+        <h2>Recent Submissions</h2>
+        <span class="panel-sub">Latest 5 client inquiries</span>
+      </div>
+      {% if recent_submissions %}
+      <div class="recent-list">
+        {% for item in recent_submissions %}
+        <a href="{{ url_for('submission_details', submission_id=item.id) }}" class="recent-item">
+          <div>
+            <strong>{{ item.business_name }}</strong>
+            <span class="muted"> &middot; {{ item.full_name }} ({{ item.website_type }})</span>
+          </div>
+          <div class="recent-meta">
+            <span class="muted">{{ item.budget_range }}</span>
+            <span class="status-pill status-{{ item.status|lower|replace(' ', '-') }}">{{ item.status }}</span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty-state-inline">No client inquiries have been submitted yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="card panel-card">
+      <div class="panel-header">
+        <h2>All Submissions</h2>
+        <span class="panel-sub">{{ submissions|length }} result(s)</span>
+      </div>
+
+      <form method="GET" action="{{ url_for('admin_dashboard') }}" class="filter-bar">
+        <div class="filter-search">
+          <i data-lucide="search" class="icon-sm"></i>
+          <input
+            type="text"
+            name="q"
+            value="{{ filters.q }}"
+            placeholder="Search client, business, email, location, or ref ID..."
+            aria-label="Search submissions"
+          />
+        </div>
+
+        <select name="status" aria-label="Filter by status">
+          <option value="">All Statuses</option>
+          {% for st in lead_statuses %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="website_type" aria-label="Filter by website type">
+          <option value="">All Website Types</option>
+          {% for wt in website_types %}
+          <option value="{{ wt }}" {% if filters.website_type == wt %}selected{% endif %}>{{ wt }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="budget" aria-label="Filter by budget">
+          <option value="">All Budgets</option>
+          {% for b in budget_options %}
+          <option value="{{ b }}" {% if filters.budget == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+
+        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+        {% if filters.status or filters.website_type or filters.budget or filters.q %}
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-ghost btn-sm">Reset</a>
+        {% endif %}
+      </form>
+
+      {% if submissions %}
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Ref ID</th>
+              <th>Client &amp; Business</th>
+              <th>Website Type</th>
+              <th>Budget</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th class="text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sub in submissions %}
+            <tr>
+              <td class="mono">{{ sub.reference_code }}</td>
+              <td>
+                <div class="cell-primary">{{ sub.business_name }}</div>
+                <div class="cell-secondary">{{ sub.full_name }} &middot; {{ sub.email }}</div>
+              </td>
+              <td>
+                <div>{{ sub.website_type }}</div>
+                <div class="cell-secondary">{{ sub.project_type }}</div>
+              </td>
+              <td>{{ sub.budget_range }}</td>
+              <td>
+                <select
+                  class="inline-status-select status-{{ sub.status|lower|replace(' ', '-') }}"
+                  data-submission-id="{{ sub.id }}"
+                  aria-label="Change status for {{ sub.business_name }}"
+                >
+                  {% for st in lead_statuses %}
+                  <option value="{{ st }}" {% if sub.status == st %}selected{% endif %}>{{ st }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td class="cell-secondary">{{ sub.created_at }}</td>
+              <td class="text-right">
+                <a href="{{ url_for('submission_details', submission_id=sub.id) }}" class="btn btn-outline btn-xs">
+                  View Details
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i data-lucide="inbox" class="icon-lg"></i>
+        <p>No submissions match your current filters.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

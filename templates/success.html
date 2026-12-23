@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Inquiry Received — {{ agency_name }}{% endblock %}
+
+{% block content %}
+<section class="success-section">
+  <div class="container container-narrow">
+    <div class="card success-card fade-in-up">
+      <div class="success-icon-wrap" aria-hidden="true">
+        <i data-lucide="check" class="icon-lg"></i>
+      </div>
+      <span class="badge badge-sage">Inquiry Submitted</span>
+      <h1>Thank You, {{ submission.full_name }}.</h1>
+      <p class="success-lead">
+        We have received the project inquiry for <strong>{{ submission.business_name }}</strong>.
+        Our team will review your requirements and get back to you shortly.
+      </p>
+
+      <div class="reference-box">
+        <div class="ref-item">
+          <span class="ref-label">Reference ID</span>
+          <strong class="ref-value">{{ submission.reference_code }}</strong>
+        </div>
+        <div class="ref-item">
+          <span class="ref-label">Project Type</span>
+          <strong class="ref-value">{{ submission.website_type }}</strong>
+        </div>
+        <div class="ref-item">
+          <span class="ref-label">Submitted On</span>
+          <strong class="ref-value">{{ submission.created_at }}</strong>
+        </div>
+      </div>
+
+      <div class="success-next-steps">
+        <h2>What happens next?</h2>
+        <ul>
+          <li>We review your goals, scope, and brand assets within 1–2 business days.</li>
+          <li>If your project is a strong fit, we will reach out via your preferred communication method to schedule a discovery call.</li>
+          <li>Keep your reference ID handy for any follow-up questions.</li>
+        </ul>
+      </div>
+
+      <div class="success-actions">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+          <i data-lucide="arrow-left" class="icon-sm"></i>
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}{{ agency_name }} — Let's Build Something Great Together{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div class="hero-content fade-in-up">
+      <div class="eyebrow-pill">
+        <i data-lucide="sparkles" class="icon-xs"></i>
+        <span>Client Project Discovery</span>
+      </div>
+      <h1 class="hero-title">Let's Build Something Great Together.</h1>
+      <p class="hero-subtitle">
+        Tell us about your business, your vision, and your goals. Our structured discovery
+        questionnaire takes around 5 minutes and helps us craft a tailored website proposal
+        built around your timeline and investment.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('inquiry_form') }}" class="btn btn-primary btn-lg">
+          Start Your Project
+          <i data-lucide="arrow-right" class="icon-sm"></i>
+        </a>
+        <span class="hero-meta">
+          <i data-lucide="clock" class="icon-xs"></i>
+          Takes ~5 minutes &middot; No obligation
+        </span>
+      </div>
+    </div>
+
+    <div class="hero-card card fade-in-up">
+      <div class="hero-card-header">
+        <span class="badge badge-sage">How It Works</span>
+        <h2>A thoughtful start to every website</h2>
+      </div>
+      <ol class="process-list">
+        <li>
+          <div class="process-step-num">01</div>
+          <div>
+            <h3>Share Your Vision</h3>
+            <p>Walk through 7 focused steps covering your brand, audience, features, and budget.</p>
+          </div>
+        </li>
+        <li>
+          <div class="process-step-num">02</div>
+          <div>
+            <h3>We Review &amp; Qualify</h3>
+            <p>Our team evaluates scope, timeline, and fit to ensure we can deliver exceptional results.</p>
+          </div>
+        </li>
+        <li>
+          <div class="process-step-num">03</div>
+          <div>
+            <h3>Discovery Call &amp; Proposal</h3>
+            <p>We reach out via your preferred channel with next steps and a tailored project roadmap.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="highlights-section">
+  <div class="container">
+    <div class="highlights-grid">
+      <article class="card highlight-card">
+        <div class="icon-box">
+          <i data-lucide="compass" class="icon-md"></i>
+        </div>
+        <h3>Strategy-First Design</h3>
+        <p>Every layout, page, and interaction is aligned with your business goals and ideal customers.</p>
+      </article>
+      <article class="card highlight-card">
+        <div class="icon-box">
+          <i data-lucide="sliders-horizontal" class="icon-md"></i>
+        </div>
+        <h3>Tailored Scope</h3>
+        <p>Dynamic questions adapt to whether you need e-commerce, a redesign, branding, or ongoing care.</p>
+      </article>
+      <article class="card highlight-card">
+        <div class="icon-box">
+          <i data-lucide="shield-check" class="icon-md"></i>
+        </div>
+        <h3>Clear Expectations</h3>
+        <p>Transparent budgets, timelines, and communication preferences right from day one.</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

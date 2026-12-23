@@ -1,0 +1,28 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local SQLite Database & Client Uploads
+database.db
+database.db-shm
+database.db-wal
+*.sqlite
+*.sqlite3
+uploads/*
+!uploads/.gitkeep
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
